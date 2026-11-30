@@ -234,6 +234,138 @@ const kcodeData = {
         image: "手本/ン.png"
     },
 
+    // 濁音・半濁音・長音
+    "ガ": {
+        level: "カタカナ",
+        a_code: "<u>HZw</u> Z ゛",
+        image: "手本/ガ.png"
+    },
+    "ギ": {
+        level: "カタカナ",
+        a_code: "h H I ゛",
+        image: "手本/ギ.png"
+    },
+    "グ": {
+        level: "カタカナ",
+        a_code: "z <u>hZ</u> ゛",
+        image: "手本/グ.png"
+    },
+    "ゲ": {
+        level: "カタカナ",
+        a_code: "z H Z ゛",
+        image: "手本/ゲ.png"
+    },
+    "ゴ": {
+        level: "カタカナ",
+        a_code: "<u>HI</u> H ゛",
+        image: "手本/ゴ.png"
+    },
+    "ザ": {
+        level: "カタカナ",
+        a_code: "H i Z ゛",
+        image: "手本/ザ.png"
+    },
+    "ジ": {
+        level: "カタカナ",
+        a_code: "h h V ゛",
+        image: "手本/ジ.png"
+    },
+    "ズ": {
+        level: "カタカナ",
+        a_code: "<u>HZ</u> n ゛",
+        image: "手本/ズ.png"
+    },
+    "ゼ": {
+        level: "カタカナ",
+        a_code: "<u>Hz</u> L ゛",
+        image: "手本/ゼ.png"
+    },
+    "ゾ": {
+        level: "カタカナ",
+        a_code: "n Z ゛",
+        image: "手本/ゾ.png"
+    },
+    "ダ": {
+        level: "カタカナ",
+        a_code: "z <u>hZ</u> n ゛",
+        image: "手本/ダ.png"
+    },
+    "ヂ": {
+        level: "カタカナ",
+        a_code: "z H Z ゛",
+        image: "手本/ヂ.png"
+    },
+    "ヅ": {
+        level: "カタカナ",
+        a_code: "i i Z ゛",
+        image: "手本/ヅ.png"
+    },
+    "デ": {
+        level: "カタカナ",
+        a_code: "h H Z ゛",
+        image: "手本/デ.png"
+    },
+    "ド": {
+        level: "カタカナ",
+        a_code: "I n ゛",
+        image: "手本/ド.png"
+    },
+    "バ": {
+        level: "カタカナ",
+        a_code: "Z N ゛",
+        image: "手本/バ.png"
+    },
+    "ビ": {
+        level: "カタカナ",
+        a_code: "H L ゛",
+        image: "手本/ビ.png"
+    },
+    "ブ": {
+        level: "カタカナ",
+        a_code: "<u>HZ</u> ゛",
+        image: "手本/ブ.png"
+    },
+    "ベ": {
+        level: "カタカナ",
+        a_code: "<u>vN</u> ゛",
+        image: "手本/ベ.png"
+    },
+    "ボ": {
+        level: "カタカナ",
+        a_code: "H Iw z n ゛",
+        image: "手本/ボ.png"
+    },
+    "パ": {
+        level: "カタカナ",
+        a_code: "Z N ゜",
+        image: "手本/パ.png"
+    },
+    "ピ": {
+        level: "カタカナ",
+        a_code: "H L ゜",
+        image: "手本/ピ.png"
+    },
+    "プ": {
+        level: "カタカナ",
+        a_code: "<u>HZ</u> ゜",
+        image: "手本/プ.png"
+    },
+    "ペ": {
+        level: "カタカナ",
+        a_code: "<u>vN</u> ゜",
+        image: "手本/ペ.png"
+    },
+    "ポ": {
+        level: "カタカナ",
+        a_code: "H Iw z n ゜",
+        image: "手本/ポ.png"
+    },
+    "ー": {
+        level: "カタカナ",
+        a_code: "H",
+        image: "手本/ー.png"
+    },
+
     // N5
     "一": {
         level: "N5",
@@ -2109,10 +2241,13 @@ function convert() {
         const isSmallKana = baseChar !== char;
         const hasRegisteredCode = Object.hasOwn(kcodeData, baseChar)
             && Boolean(kcodeData[baseChar].a_code?.trim());
+        // K-codeが未入力でも、登録された画像があればそのお手本を使います。
+        const hasRegisteredImage = Object.hasOwn(kcodeData, baseChar)
+            && Boolean(kcodeData[baseChar].image);
         // 未登録の文字も教科書体で練習できます。ただし、ひらがな・ローマ字・数字・記号は除きます。
         const canUseFontSample = /^\p{L}$/u.test(originalChar)
             && !/[\p{Lm}\p{Script=Hiragana}\p{Script=Latin}]/u.test(originalChar);
-        if (!hasRegisteredCode && !canUseFontSample) {
+        if (!hasRegisteredCode && !hasRegisteredImage && !canUseFontSample) {
             unsupportedChars.push(originalChar);
             return;
         }
@@ -2133,8 +2268,8 @@ function convert() {
         }
 
         // 未登録の文字は、K-codeやレベルを補わずに練習欄だけを作ります。
-        if (hasRegisteredCode || canUseFontSample) {
-            const data = hasRegisteredCode ? kcodeData[baseChar] : {};
+        if (hasRegisteredCode || hasRegisteredImage || canUseFontSample) {
+            const data = hasRegisteredCode || hasRegisteredImage ? kcodeData[baseChar] : {};
 
             // アルファベット法だけを登録し、TPR法を選んだときに自動変換します。
             const alphabetCode = data.a_code ?? "";
@@ -2168,11 +2303,11 @@ function convert() {
                             <span class="info-label">K-code</span>
                             <span class="kcode${selectedMethod === "t_code" ? " kcode-tpr" : ""}">${coloredCode}</span>
                         </div>
-                        <span class="jlpt-level">JLPT:${data.level}</span>
                         ` : `<div class="info-item">
                             <span class="info-label">K-code</span>
                             <span class="kcode${selectedMethod === "t_code" ? " kcode-tpr" : ""}">非対応</span>
                         </div>`}
+                        ${data.level ? `<span class="jlpt-level">JLPT:${data.level}</span>` : ""}
                     </div>
 
                     <div class="grid-row">
