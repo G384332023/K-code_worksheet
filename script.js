@@ -2048,9 +2048,9 @@ function isPageOverflow(page) {
 
 // アルファベット法からTPR法を作ります。空白・改行・HTMLタグは変更しません。
 function convertToTpr(code) {
-    const words = {
+    const TPRchange = {
         H: "よこ", h: "小さいよこ",
-        I: "たて", i: "小さたて",
+        I: "たて", i: "小さいたて",
         Z: "ひだり", z: "小さいひだり",
         N: "みぎ", n: "小さいみぎ",
         L: "エル", l: "小さいエル",
@@ -2060,7 +2060,7 @@ function convertToTpr(code) {
 
     // 下線などのタグを残し、文字部分の記号だけを置き換えます。
     return code.replace(/(<[^>]+>|[^<]+)/g, (part) => {
-        return part.startsWith("<") ? part : part.replace(/[HhIiZzNnLlVvwW]/g, (letter) => words[letter]);
+        return part.startsWith("<") ? part : part.replace(/[HhIiZzNnLlVvwW]/g, (letter) => TPRchange[letter]);
     });
 }
 
@@ -2147,10 +2147,22 @@ function colorizeKcode(code) {
 
 // ひらがなをカタカナに変換します。漢字や入力済みのカタカナはそのまま残します。
 function hiraganaToKatakana(text) {
-    // 分かれて入力された濁点・半濁点は、可能な場合は1文字にまとめます。
-    return text.normalize("NFC").replace(/[ぁ-ゖゝゞ]/g, (char) => {
-        return String.fromCharCode(char.charCodeAt(0) + 0x60);
-    });
+    let result = "";
+
+    // 入力された文字を1文字ずつ調べます。
+    for (const char of text) {
+        const code = char.charCodeAt(0);
+
+        // ひらがな、または繰り返し記号「ゝ・ゞ」は、番号に96を足します。
+        if ((code >= 12353 && code <= 12438) ||
+            code === 12445 || code === 12446) {
+            result += String.fromCharCode(code + 96);
+        } else {
+            result += char;
+        }
+    }
+
+    return result;
 }
 
 // 準備済みの薄い画像を読み込みます。file://でもCanvasの読み出し制限を受けません。
