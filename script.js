@@ -2055,7 +2055,7 @@ function convertToTpr(code) {
         N: "みぎ", n: "小さいみぎ",
         L: "エル", l: "小さいエル",
         V: "チェック", v: "小さいチェック",
-        w: "はね", W: "はね"
+        w: "はねる", 
     };
 
     // 下線などのタグを残し、文字部分の記号だけを置き換えます。
@@ -2153,9 +2153,8 @@ function hiraganaToKatakana(text) {
     for (const char of text) {
         const code = char.charCodeAt(0);
 
-        // ひらがな、または繰り返し記号「ゝ・ゞ」は、番号に96を足します。
-        if ((code >= 12353 && code <= 12438) ||
-            code === 12445 || code === 12446) {
+        // ひらがなは、番号に96を足してカタカナに変換します。
+        if (code >= 12353 && code <= 12438) {
             result += String.fromCharCode(code + 96);
         } else {
             result += char;
@@ -2165,7 +2164,7 @@ function hiraganaToKatakana(text) {
     return result;
 }
 
-// 準備済みの薄い画像を読み込みます。file://でもCanvasの読み出し制限を受けません。
+// 透明度80%相当（元の色20%・白80%）の準備済み画像を読み込みます。
 const tracingImageCache = new Map();
 // 同じ画像の準備を共有し、作成処理とDownload処理が重なっても再度差し替えません。
 const tracingPreparationTasks = new WeakMap();
@@ -2178,7 +2177,8 @@ async function prepareTracingImages() {
             if (!tracingImageCache.has(source)) {
                 tracingImageCache.set(source, (async () => {
                     const original = new Image();
-                    original.src = source.replace(/\/([^/]+)$/, "/なぞり/$1");
+                    // 以前の薄さの画像がブラウザのキャッシュに残っていても更新します。
+                    original.src = source.replace(/\/([^/]+)$/, "/なぞり/$1") + "?v=20261214-tracing80";
                     await original.decode();
                     return original.src;
                 })());
@@ -2200,11 +2200,10 @@ async function prepareTracingImages() {
     }));
 }
 
-// 小書きカタカナは、対応する通常サイズの文字からK-codeと画像を参照します。
+// 小書き文字9種類は、通常サイズの文字からK-codeと画像を参照します。
 const smallKanaBases = {
     "ァ": "ア", "ィ": "イ", "ゥ": "ウ", "ェ": "エ", "ォ": "オ",
-    "ッ": "ツ", "ャ": "ヤ", "ュ": "ユ", "ョ": "ヨ", "ヮ": "ワ",
-    "ヵ": "カ", "ヶ": "ケ"
+    "ッ": "ツ", "ャ": "ヤ", "ュ": "ユ", "ョ": "ヨ"
 };
 
 // 入力された文字を練習シートに変換する関数です。
@@ -2249,6 +2248,11 @@ function convert() {
     // 入力された文字を1文字ずつ処理します。
     chars.forEach((originalChar) => {
         const char = hiraganaToKatakana(originalChar);
+        // 対象外の小書き文字は、練習欄を作らず未対応として表示します。
+        if (/[ヮヵヶㇰ-ㇿ]/u.test(char)) {
+            unsupportedChars.push(originalChar);
+            return;
+        }
         const baseChar = smallKanaBases[char] || char;
         const isSmallKana = baseChar !== char;
         const hasRegisteredCode = Object.hasOwn(kcodeData, baseChar)

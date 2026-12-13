@@ -248,7 +248,7 @@ button:disabled{
 
 /* なぞり書き用は同じ文字を薄い灰色にし、白黒で印刷できます。 */
 .tracing-sample .font-sample{
-    color:#cfcfcf;
+    color:#ccc;
 }
 
 /* お手本画像：縦横比を保って115%の大きさで表示し、中心線より後ろに配置します。 */
@@ -277,7 +277,7 @@ button:disabled{
     display:flex;
     align-items:center;
     justify-content:center;
-    color:#cfcfcf;
+    color:#ccc;
     print-color-adjust:exact;
     -webkit-print-color-adjust:exact;
 }
@@ -289,7 +289,7 @@ button:disabled{
     top:50%;
     transform:translate(-50%, -50%);
     max-width:none;
-    opacity:.22;
+    opacity:.2;
 }
 
 /* 準備済み画像は既に薄いため、画像の半透明化を解除します。 */
@@ -533,7 +533,7 @@ button:disabled{
 /* 下線欄のお手本の右隣に、同じ書体・サイズの薄い文字を表示します。 */
 .underline-sample.underline-tracing{
     left:16mm;
-    opacity:.22;
+    opacity:.2;
     print-color-adjust:exact;
     -webkit-print-color-adjust:exact;
 }
