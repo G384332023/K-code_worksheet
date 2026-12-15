@@ -1,11 +1,7 @@
-// 文字ごとのレベル、K-code、お手本画像をまとめて保存するデータです。
 const kcodeData = {
-    // カタカナ
     "ア": {
         level: "カタカナ",
-        // アルファベット法で表示するK-codeです。
         a_code: "<u>Hz</u> Z",
-        // マス目の左端に表示するお手本画像の場所です。
         image: "手本/ア.png"
     },
     "イ": {
@@ -234,7 +230,6 @@ const kcodeData = {
         image: "手本/ン.png"
     },
 
-    // 濁音・半濁音・長音
     "ガ": {
         level: "カタカナ",
         a_code: "<u>HZw</u> Z ゛",
@@ -366,7 +361,6 @@ const kcodeData = {
         image: "手本/ー.png"
     },
 
-    // N5
     "一": {
         level: "N5",
         a_code: "H",
@@ -933,7 +927,6 @@ const kcodeData = {
         image: "手本/買.png"
     },
 
-    //N4
     "朝": {
         level: "N4",
         a_code: "H I i <u>hi</u> h h H I Z <u>hIw</u> h h",
@@ -1981,47 +1974,33 @@ const kcodeData = {
     },
 };
 
-// HTMLの入力欄を取得します。
 const input = document.getElementById("kanjiInput");
 
-// 変換結果を表示する場所を取得します。
 const result = document.getElementById("result");
 
-// 「適用」ボタンを取得します。
 const convertButton = document.getElementById("convertButton");
 
-// 「PDF出力」ボタンを取得します。
 const pdfButton = document.getElementById("pdfButton");
 
-// アルファベット法かTPR法を選ぶ欄を取得します。
 const methodSelect = document.getElementById("methodSelect");
 
-// 1文字につき、なぞり書き1個と空白7個の練習用マスを作ります。
 const practiceBoxCount = 8;
 
-// 1枚目に入れる文字数です。
 const firstPageWorksheets = 5;
 
-// 2枚目以降に入れる文字数です。
 const otherPageWorksheets = 6;
 
-// 作成済みのページ数に応じてPDF出力ボタンの状態を更新します。
 function updatePageCount(count) {
-    // 作成済みのページがあるときだけPDF出力できます。
     if (pdfButton) {
         pdfButton.disabled = count === 0;
     }
 }
 
-// PDFプレビュー用の1ページを作る関数です。
 function createPage(pageNumber) {
-    // 1ページ目だけ題名を表示します。
     const title = pageNumber === 1 ? `<h2 class="sheet-title">K-code学習　ワークシート</h2>` : "";
 
-    // 1ページ目だけ専用のCSSクラスを追加します。
     const pageClass = pageNumber === 1 ? "pdf-page first-page" : "pdf-page";
 
-    // 結果表示エリアの最後に、新しいPDFページを追加します。
     result.insertAdjacentHTML("beforeend", `
         <div class="page-frame">
             <section class="${pageClass}">
@@ -2031,13 +2010,10 @@ function createPage(pageNumber) {
         </div>
     `);
 
-    // 追加したページ本体を返します。
     return result.lastElementChild.querySelector(".pdf-page");
 }
 
-// ページの中身が用紙の高さを超えたか調べる関数です。
 function isPageOverflow(page) {
-    // 縮小表示の影響を受けない寸法で、最後の練習欄が下余白に入っていないか調べます。
     const lastWorksheet = page.querySelector(".worksheet:last-child");
     if (!lastWorksheet) {
         return false;
@@ -2046,7 +2022,6 @@ function isPageOverflow(page) {
     return lastWorksheet.offsetTop + lastWorksheet.offsetHeight > bottomLimit + 1;
 }
 
-// アルファベット法からTPR法を作ります。空白・改行・HTMLタグは変更しません。
 function convertToTpr(code) {
     const TPRchange = {
         H: "よこ", h: "小さいよこ",
@@ -2058,17 +2033,13 @@ function convertToTpr(code) {
         w: "はねる", 
     };
 
-    // 下線などのタグを残し、文字部分の記号だけを置き換えます。
     return code.replace(/(<[^>]+>|[^<]+)/g, (part) => {
         return part.startsWith("<") ? part : part.replace(/[HhIiZzNnLlVvwW]/g, (letter) => TPRchange[letter]);
     });
 }
 
-// K-codeの記号ごとに色を付ける関数です。
 function colorizeKcode(code) {
-    // タグをまたいでも、直前に使った色を引き継ぎます。
     let lastColorClass = "";
-    // TPR法の言葉と、対応する文字色です。
     const tprColors = {
         "よこ": "kcode-red",
         "たて": "kcode-blue",
@@ -2078,82 +2049,66 @@ function colorizeKcode(code) {
         "チェック": "kcode-orange"
     };
 
-    // HTMLタグではない普通の文字部分だけに色付けします。
     return code.replace(/(<[^>]+>|[^<]+)/g, (part) => {
-        // <u> や </u> などのHTMLタグは、そのまま返します。
         if (part.startsWith("<")) {
             return part;
         }
 
         return part.replace(/(?:小さい|ちいさい|小さ)\s*(?:よこ|たて|ひだり|みぎ|エル|チェック)|はねる|はね|よこ|たて|ひだり|みぎ|エル|チェック|[HhIiZzNnVvLl wW]/g, (letter) => {
-            // 「小さい」は続く方向とまとめて、同じ色にします。
             const direction = letter.replace(/^(?:小さい|ちいさい|小さ)\s*/, "");
-            // TPR法の方向を表す言葉に色を付けます。
             if (tprColors[direction]) {
                 lastColorClass = tprColors[direction];
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
 
-            // 「はね」と、登録済みの「はねる」は直前の色に合わせます。
             if ((letter === "はね" || letter === "はねる") && lastColorClass) {
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
-            // H/hは赤色にします。
             if (letter === "H" || letter === "h") {
                 lastColorClass = "kcode-red";
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
 
-            // I/iは青色にします。
             if (letter === "I" || letter === "i") {
                 lastColorClass = "kcode-blue";
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
 
-            // Z/zは緑色にします。
             if (letter === "Z" || letter === "z") {
                 lastColorClass = "kcode-green";
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
 
-            // N/nは黄色にします。
             if (letter === "N" || letter === "n") {
                 lastColorClass = "kcode-yellow";
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
 
-            // V/vはオレンジ色にします。
             if (letter === "V" || letter === "v") {
                 lastColorClass = "kcode-orange";
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
 
-            // L/lは紫色にします。
             if (letter === "L" || letter === "l") {
                 lastColorClass = "kcode-purple";
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
 
-            // wは直前の記号と同じ色にします。
             if ((letter === "w" || letter === "W") && lastColorClass) {
                 return `<span class="${lastColorClass}">${letter}</span>`;
             }
 
-            // 色を付けない文字はそのまま返します。
             return letter;
         });
     });
 }
 
-// ひらがなをカタカナに変換します。漢字や入力済みのカタカナはそのまま残します。
 function hiraganaToKatakana(text) {
     let result = "";
 
-    // 入力された文字を1文字ずつ調べます。
     for (const char of text) {
         const code = char.charCodeAt(0);
 
-        // ひらがなは、番号に96を足してカタカナに変換します。
         if (code >= 12353 && code <= 12438) {
             result += String.fromCharCode(code + 96);
         } else {
@@ -2164,9 +2119,7 @@ function hiraganaToKatakana(text) {
     return result;
 }
 
-// 透明度80%相当（元の色20%・白80%）の準備済み画像を読み込みます。
 const tracingImageCache = new Map();
-// 同じ画像の準備を共有し、作成処理とDownload処理が重なっても再度差し替えません。
 const tracingPreparationTasks = new WeakMap();
 async function prepareTracingImages() {
     await Promise.all(Array.from(result.querySelectorAll(".tracing-sample img"), (img) => {
@@ -2177,7 +2130,6 @@ async function prepareTracingImages() {
             if (!tracingImageCache.has(source)) {
                 tracingImageCache.set(source, (async () => {
                     const original = new Image();
-                    // 以前の薄さの画像がブラウザのキャッシュに残っていても更新します。
                     original.src = source.replace(/\/([^/]+)$/, "/なぞり/$1") + "?v=20261214-tracing80";
                     await original.decode();
                     return original.src;
@@ -2189,7 +2141,6 @@ async function prepareTracingImages() {
                 img.dataset.tracingReady = "true";
                 img.closest(".tracing-sample").classList.add("tracing-prepared");
             } catch (error) {
-                // 読み込みできない画像は元のお手本と薄さを維持します。
                 tracingImageCache.delete(source);
                 tracingPreparationTasks.delete(img);
                 console.error("なぞり書き画像を準備できませんでした", error);
@@ -2200,55 +2151,40 @@ async function prepareTracingImages() {
     }));
 }
 
-// 小書き文字9種類は、通常サイズの文字からK-codeと画像を参照します。
 const smallKanaBases = {
     "ァ": "ア", "ィ": "イ", "ゥ": "ウ", "ェ": "エ", "ォ": "オ",
     "ッ": "ツ", "ャ": "ヤ", "ュ": "ユ", "ョ": "ヨ"
 };
 
-// 入力された文字を練習シートに変換する関数です。
 function convert() {
-    // 入力欄または結果表示欄が見つからない場合は処理を止めます。
     if (!input || !result) {
         return;
     }
 
-    // 前に表示していた結果を消します。
     result.innerHTML = "";
 
-    // PDFプレビュー用の見た目を一度外します。
     result.classList.remove("pdf-preview");
 
-    // 入力が空の場合は、枚数を0枚にして処理を止めます。
     if (!input.value.trim()) {
         updatePageCount(0);
         return;
     }
 
-    // 結果表示欄をPDFプレビュー用の見た目にします。
     result.classList.add("pdf-preview");
 
-    // 選ばれている方式を取得します。何もなければアルファベット法にします。
     const selectedMethod = methodSelect ? methodSelect.value : "a_code";
 
-    // 元の文字種も確認できるように、ひらがなの変換は1文字ずつ行います。
     const chars = Array.from(input.value.trim().normalize("NFC"));
-    // 未対応文字はページを作らず、プレビュー上部のメッセージにまとめます。
     const unsupportedChars = [];
 
-    // 現在作っているPDFページを入れる変数です。
     let page;
 
-    // 現在のページ番号を数える変数です。
     let pageNumber = 0;
 
-    // 現在のページに何文字入れたか数える変数です。
     let worksheetCountOnPage = 0;
 
-    // 入力された文字を1文字ずつ処理します。
     chars.forEach((originalChar) => {
         const char = hiraganaToKatakana(originalChar);
-        // 対象外の小書き文字は、練習欄を作らず未対応として表示します。
         if (/[ヮヵヶㇰ-ㇿ]/u.test(char)) {
             unsupportedChars.push(originalChar);
             return;
@@ -2257,10 +2193,8 @@ function convert() {
         const isSmallKana = baseChar !== char;
         const hasRegisteredCode = Object.hasOwn(kcodeData, baseChar)
             && Boolean(kcodeData[baseChar].a_code?.trim());
-        // K-codeが未入力でも、登録された画像があればそのお手本を使います。
         const hasRegisteredImage = Object.hasOwn(kcodeData, baseChar)
             && Boolean(kcodeData[baseChar].image);
-        // 未登録の文字も教科書体で練習できます。ただし、ひらがな・ローマ字・数字・記号は除きます。
         const canUseFontSample = /^\p{L}$/u.test(originalChar)
             && !/[\p{Lm}\p{Script=Hiragana}\p{Script=Latin}]/u.test(originalChar);
         if (!hasRegisteredCode && !hasRegisteredImage && !canUseFontSample) {
@@ -2268,49 +2202,37 @@ function convert() {
             return;
         }
 
-        // 1ページ目なら5文字、2ページ目以降なら6文字を上限にします。
         const limit = pageNumber <= 1 ? firstPageWorksheets : otherPageWorksheets;
 
-        // まだページがない、または現在のページが上限に達した場合は新しいページを作ります。
         if (!page || worksheetCountOnPage >= limit) {
-            // ページ番号を1つ増やします。
             pageNumber++;
 
-            // 新しいページなので、そのページ内の文字数を0に戻します。
             worksheetCountOnPage = 0;
 
-            // 新しいPDFページを作ります。
             page = createPage(pageNumber);
         }
 
-        // 未登録の文字は、K-codeやレベルを補わずに練習欄だけを作ります。
         if (hasRegisteredCode || hasRegisteredImage || canUseFontSample) {
             const data = hasRegisteredCode || hasRegisteredImage ? kcodeData[baseChar] : {};
 
-            // アルファベット法だけを登録し、TPR法を選んだときに自動変換します。
             const alphabetCode = data.a_code ?? "";
             const selectedCode = selectedMethod === "t_code" ? convertToTpr(alphabetCode) : alphabetCode;
 
-            // K-codeの記号を色分けしたHTMLに変換します。
             const coloredCode = colorizeKcode(selectedCode);
 
-            // K-code未登録の場合はカラー画像を使わず、黒い教科書体の文字を表示します。
             const sampleGlyph = data.image
                 ? `<img class="sample-image" src="${data.image}" alt="${char}のお手本">`
                 : `<span class="font-sample">${baseChar}</span>`;
-            // 小書き文字だけ、小さくしたお手本をマスの左下に配置します。
             const sampleContent = isSmallKana
                 ? `<span class="small-kana-glyph">${sampleGlyph}</span>`
                 : sampleGlyph;
 
-            // 練習用8マスのうち、お手本のすぐ隣だけ薄いお手本を入れます。
             const practiceBoxes = Array.from({ length: practiceBoxCount }, (_, index) => {
                 return index === 0
                     ? `<div class="box tracing-box"><span class="tracing-sample">${sampleContent}</span></div>`
                     : `<div class="box"></div>`;
             }).join("");
 
-            // PDFページの中に、1文字分の練習シートを追加します。
             page.insertAdjacentHTML("beforeend", `
                 <div class="worksheet">
                     <div class="info-row">
@@ -2338,11 +2260,8 @@ function convert() {
                 </div>
             `);
         }
-        // 現在のページに入れた文字数を1つ増やします。
         worksheetCountOnPage++;
 
-        // 折り返しで用紙の高さを超えたら、今追加した練習欄を次のページへ送ります。
-        // 1文字だけのページは移動を繰り返さないようにします。
         if (worksheetCountOnPage > 1 && isPageOverflow(page)) {
             const worksheet = page.lastElementChild;
             worksheet.remove();
@@ -2353,7 +2272,6 @@ function convert() {
         }
     });
 
-    // 用紙プレビューの上に表示し、印刷時はCSSの.error指定で非表示にします。
     if (unsupportedChars.length > 0) {
         const message = document.createElement("section");
         message.className = "error unsupported-characters";
@@ -2362,14 +2280,11 @@ function convert() {
         result.prepend(message);
     }
 
-    // 作られたPDFページの数を数えて、画面に表示します。
     updatePageCount(result.querySelectorAll(".pdf-page").length);
     void prepareTracingImages();
 }
 
-// PDF出力ボタンを押したときに動く関数です。
 async function outputPdf() {
-    // 作成済みのページがなければ処理を止めます。
     if (!result || !result.querySelector(".pdf-page")) {
         return;
     }
@@ -2377,43 +2292,32 @@ async function outputPdf() {
     await prepareTracingImages();
     await Promise.all(Array.from(result.querySelectorAll("img"), img => img.decode().catch(() => {})));
     await document.fonts.ready;
-    // 画像を反映してから印刷画面を開きます。
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.print();
 }
 
-// HTMLのonclickなどからconvert関数を呼べるようにします。
 window.convert = convert;
 
-// HTMLのonclickなどからoutputPdf関数を呼べるようにします。
 window.outputPdf = outputPdf;
 
-// 「作成」ボタンが存在する場合だけ処理します。
 if (convertButton) {
-    // 作成ボタンを押せる状態にします。
     convertButton.disabled = false;
 
-    // 作成ボタンを押したらconvert関数を実行します。
     convertButton.addEventListener("click", convert);
 }
 
-// 「PDF出力」ボタンが存在する場合だけ処理します。
 if (pdfButton) {
-    // PDF出力ボタンを押したらoutputPdf関数を実行します。
     pdfButton.addEventListener("click", outputPdf);
 }
 
-// 初期状態ではページがないため、PDF出力を無効にします。
 updatePageCount(0);
 
-// 使い方を開きます。閉じるボタンとEscapeキーで元の画面に戻れます。
 const usageButton = document.getElementById("usageButton");
 const usageDialog = document.getElementById("usageDialog");
 if (usageButton && usageDialog) {
     usageButton.addEventListener("click", () => usageDialog.showModal());
 }
 
-// 登録データから対応文字を取り出し、指定の順序で一覧にします。
 const supportedCharacterList = document.getElementById("supportedCharacterList");
 if (supportedCharacterList && !supportedCharacterList.children.length) {
     for (const level of ["N5", "N4", "カタカナ"]) {
